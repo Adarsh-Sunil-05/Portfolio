@@ -1,0 +1,740 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Inter:wght@300;400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8D5A3;
+    --gold-dark: #8B6914;
+    --obsidian: #0D0D0D;
+    --charcoal: #1A1A1A;
+    --smoke: #2C2C2C;
+    --mist: #8A8A8A;
+    --cream: #F5F0E8;
+    --ivory: #FAF7F2;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--obsidian);
+    color: var(--cream);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  #cursor {
+    width: 10px; height: 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+  }
+
+  #cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.15s ease;
+    opacity: 0.6;
+  }
+
+  body.hovering #cursor { transform: scale(2.5); background: var(--gold-light); }
+  body.hovering #cursor-ring { transform: scale(0.6); opacity: 1; border-color: var(--gold-light); }
+
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.5rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(to bottom, rgba(13,13,13,0.95) 0%, transparent 100%);
+    border-bottom: 0.5px solid rgba(201,168,76,0.15);
+  }
+
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+  }
+
+  .nav-links { display: flex; gap: 2.5rem; }
+
+  .nav-links a {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--mist);
+    text-decoration: none;
+    transition: color 0.3s;
+    font-weight: 400;
+  }
+
+  .nav-links a:hover { color: var(--gold-light); }
+
+  section { min-height: 100vh; }
+
+  /* HERO */
+  #hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 8rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+    min-height: 100vh;
+  }
+
+  .hero-bg-line {
+    position: absolute;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(201,168,76,0.3), transparent);
+    top: 0; bottom: 0;
+  }
+
+  .hero-bg-line:nth-child(1) { left: 20%; }
+  .hero-bg-line:nth-child(2) { left: 80%; }
+
+  .hero-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    font-weight: 400;
+  }
+
+  .hero-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 8vw, 96px);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: 0.05em;
+    color: var(--ivory);
+    margin-bottom: 0.3rem;
+  }
+
+  .hero-name span { color: var(--gold); font-style: italic; }
+
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--mist);
+    margin-bottom: 2.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  .hero-divider {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    margin: 0 auto 2.5rem;
+  }
+
+  .hero-links { display: flex; gap: 2rem; align-items: center; }
+
+  .hero-links a {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--mist);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.3s;
+  }
+
+  .hero-links a:hover { color: var(--gold-light); }
+
+  .hero-links .sep { color: rgba(201,168,76,0.4); font-size: 16px; }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .scroll-hint span { font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--mist); opacity: 0.6; }
+
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollDrop 2s infinite;
+  }
+
+  @keyframes scrollDrop {
+    0% { transform: scaleY(0); transform-origin: top; opacity: 1; }
+    50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+  }
+
+  /* SECTION COMMON */
+  .section-inner { max-width: 960px; margin: 0 auto; padding: 6rem 2rem; }
+
+  .section-label {
+    font-size: 9px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+    font-weight: 400;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    color: var(--ivory);
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  .gold-rule { width: 60px; height: 1px; background: var(--gold); margin-bottom: 3rem; }
+
+  /* ABOUT */
+  #about { background: var(--charcoal); }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .about-text {
+    font-size: 15px;
+    line-height: 1.85;
+    color: var(--mist);
+    font-weight: 300;
+  }
+
+  .about-text strong { color: var(--gold-light); font-weight: 400; }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .skill-item {
+    padding: 1rem 1.2rem;
+    border: 0.5px solid rgba(201,168,76,0.2);
+    border-radius: 4px;
+    transition: border-color 0.3s, background 0.3s;
+  }
+
+  .skill-item:hover { border-color: var(--gold); background: rgba(201,168,76,0.04); }
+
+  .skill-item .skill-cat {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 4px;
+    font-weight: 400;
+  }
+
+  .skill-item .skill-val {
+    font-size: 13px;
+    color: var(--cream);
+    font-weight: 300;
+  }
+
+  /* EXPERIENCE */
+  #experience { background: var(--obsidian); }
+
+  .timeline { position: relative; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px; bottom: 8px;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--gold), rgba(201,168,76,0.1));
+  }
+
+  .timeline-item {
+    padding-left: 2.5rem;
+    margin-bottom: 3rem;
+    position: relative;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -4px;
+    top: 8px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--obsidian);
+  }
+
+  .exp-company {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--ivory);
+    margin-bottom: 2px;
+  }
+
+  .exp-meta {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    font-weight: 400;
+  }
+
+  .exp-list { list-style: none; }
+
+  .exp-list li {
+    font-size: 14px;
+    color: var(--mist);
+    line-height: 1.7;
+    padding: 4px 0;
+    padding-left: 1rem;
+    position: relative;
+    font-weight: 300;
+  }
+
+  .exp-list li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: rgba(201,168,76,0.5);
+    font-size: 12px;
+  }
+
+  /* CONSOLE */
+  #console-section { background: var(--charcoal); }
+
+  .console-wrap {
+    background: #0A0A0A;
+    border: 0.5px solid rgba(201,168,76,0.3);
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: 'Courier New', monospace;
+  }
+
+  .console-bar {
+    background: #141414;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 0.5px solid rgba(201,168,76,0.2);
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #FF5F57; }
+  .dot-y { background: #FEBC2E; }
+  .dot-g { background: #28C840; }
+
+  .console-title { font-size: 11px; color: var(--mist); letter-spacing: 0.1em; margin-left: auto; margin-right: auto; }
+
+  .console-output {
+    padding: 1.25rem 1.5rem;
+    min-height: 220px;
+    max-height: 280px;
+    overflow-y: auto;
+    font-size: 13px;
+    line-height: 1.8;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(201,168,76,0.3) transparent;
+  }
+
+  .console-output::-webkit-scrollbar { width: 4px; }
+  .console-output::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 2px; }
+
+  .line-prompt { color: var(--gold); }
+  .line-out { color: #A8C0A0; }
+  .line-err { color: #E07070; }
+  .line-info { color: #7090C0; }
+  .line-link { color: var(--gold-light); }
+  .line-dim { color: rgba(138,138,138,0.5); }
+
+  .cursor-blink {
+    display: inline-block;
+    width: 7px; height: 13px;
+    background: var(--gold);
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+    margin-left: 2px;
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  .console-input-row {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1.5rem;
+    border-top: 0.5px solid rgba(201,168,76,0.15);
+    gap: 8px;
+    background: #080808;
+  }
+
+  .prompt-sym { color: var(--gold); font-size: 13px; font-family: monospace; white-space: nowrap; }
+
+  #console-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--cream);
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    caret-color: var(--gold);
+  }
+
+  #console-input::placeholder { color: rgba(138,138,138,0.3); }
+
+  .console-send {
+    background: transparent;
+    border: 0.5px solid rgba(201,168,76,0.4);
+    color: var(--gold);
+    padding: 4px 14px;
+    border-radius: 3px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    font-family: monospace;
+    transition: all 0.2s;
+  }
+
+  .console-send:hover { background: rgba(201,168,76,0.08); border-color: var(--gold); }
+
+  /* CONTACT */
+  #contact { background: var(--obsidian); }
+
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; margin-bottom: 3rem; }
+
+  .contact-card {
+    padding: 1.5rem;
+    border: 0.5px solid rgba(201,168,76,0.2);
+    border-radius: 6px;
+    text-decoration: none;
+    display: block;
+    transition: all 0.3s;
+  }
+
+  .contact-card:hover { border-color: var(--gold); background: rgba(201,168,76,0.04); transform: translateY(-3px); }
+
+  .contact-card i { font-size: 22px; color: var(--gold); margin-bottom: 0.75rem; display: block; }
+
+  .contact-card .cc-label { font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--mist); margin-bottom: 4px; }
+  .contact-card .cc-val { font-size: 13px; color: var(--cream); font-weight: 300; word-break: break-all; }
+
+  footer {
+    padding: 2rem;
+    text-align: center;
+    border-top: 0.5px solid rgba(201,168,76,0.1);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: rgba(138,138,138,0.4);
+  }
+</style>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<nav>
+  <div class="nav-logo">A · K · S · B</div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#experience">Experience</a>
+    <a href="#console-section">Console</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<section id="hero">
+  <div class="hero-bg-line"></div>
+  <div class="hero-bg-line"></div>
+  <div class="hero-eyebrow">Software Engineering Student &nbsp;·&nbsp; Bangalore, India</div>
+  <h1 class="hero-name">Adarsh <span>K.S.B</span></h1>
+  <p class="hero-subtitle">Crafting elegant solutions in Java</p>
+  <div class="hero-divider"></div>
+  <div class="hero-links">
+    <a href="https://github.com/Adarsh-Sunil-05" target="_blank"><i class="ti ti-brand-github" aria-hidden="true"></i> GitHub</a>
+    <span class="sep">·</span>
+    <a href="http://linkedin.com/in/adarsh-sunil-b8b58136a" target="_blank"><i class="ti ti-brand-linkedin" aria-hidden="true"></i> LinkedIn</a>
+    <span class="sep">·</span>
+    <a href="mailto:adarshsunil017@gmail.com"><i class="ti ti-mail" aria-hidden="true"></i> Email</a>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="section-inner">
+    <div class="section-label">01 &nbsp;—&nbsp; About</div>
+    <h2 class="section-title">Motivated by craft,<br>driven by code.</h2>
+    <div class="gold-rule"></div>
+    <div class="about-grid">
+      <div class="about-text">
+        <p style="margin-bottom:1.2rem">I'm a <strong>Software Engineering student</strong> with a passion for building robust, well-structured applications in Java. I combine academic foundations with hands-on internship experience to deliver clean, purposeful code.</p>
+        <p style="margin-bottom:1.2rem">My work spans <strong>utility applications</strong>, <strong>healthcare systems</strong>, and <strong>developer tools</strong> — always with an emphasis on thoughtful problem solving and Object-Oriented principles.</p>
+        <p>Fluent in English, native in Tamil and Malayalam, conversational in Hindi — I believe communication is as essential as code.</p>
+      </div>
+      <div>
+        <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;">Technical Arsenal</div>
+        <div class="skills-grid">
+          <div class="skill-item"><div class="skill-cat">Primary</div><div class="skill-val">Java</div></div>
+          <div class="skill-item"><div class="skill-cat">Secondary</div><div class="skill-val">C++ Basics</div></div>
+          <div class="skill-item"><div class="skill-cat">IDEs</div><div class="skill-val">Eclipse, IntelliJ</div></div>
+          <div class="skill-item"><div class="skill-cat">Version Control</div><div class="skill-val">Git</div></div>
+          <div class="skill-item"><div class="skill-cat">Paradigm</div><div class="skill-val">OOP</div></div>
+          <div class="skill-item"><div class="skill-cat">Focus</div><div class="skill-val">Problem Solving</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="section-inner">
+    <div class="section-label">02 &nbsp;—&nbsp; Experience</div>
+    <h2 class="section-title">Internship<br>Journey.</h2>
+    <div class="gold-rule"></div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="exp-company">MotionCut</div>
+        <div class="exp-meta">Java Programming Intern &nbsp;·&nbsp; Remote &nbsp;·&nbsp; Jan 2025 – Mar 2025</div>
+        <ul class="exp-list">
+          <li>Applied core Java concepts and advanced problem-solving techniques in a production environment</li>
+          <li>Developed a Link Shortener application using Java with clean URL handling logic</li>
+          <li>Built a Daily Expense Tracker with dynamic user input processing and data persistence</li>
+          <li>Created a Typing Speed Test application benchmarking real-time keystroke accuracy</li>
+        </ul>
+      </div>
+      <div class="timeline-item">
+        <div class="exp-company">Internzvalley</div>
+        <div class="exp-meta">Java Intern &nbsp;·&nbsp; Remote &nbsp;·&nbsp; Jun 2025 – Jul 2025</div>
+        <ul class="exp-list">
+          <li>Developed a full Hospital Management System using core Java</li>
+          <li>Implemented patient record management, doctor scheduling, and appointment handling modules</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="console-section">
+  <div class="section-inner">
+    <div class="section-label">03 &nbsp;—&nbsp; Console</div>
+    <h2 class="section-title">Talk to the<br>terminal.</h2>
+    <div class="gold-rule"></div>
+    <p style="font-size:14px;color:var(--mist);margin-bottom:1.5rem;font-weight:300;">An interactive console — ask me anything. Try <span style="color:var(--gold-light);font-family:monospace;">help</span>, <span style="color:var(--gold-light);font-family:monospace;">skills</span>, <span style="color:var(--gold-light);font-family:monospace;">contact</span>, or <span style="color:var(--gold-light);font-family:monospace;">ask [question]</span>.</p>
+    <div class="console-wrap">
+      <div class="console-bar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <div class="console-title">adarsh@portfolio ~ terminal</div>
+      </div>
+      <div class="console-output" id="console-out"></div>
+      <div class="console-input-row">
+        <span class="prompt-sym">adarsh@portfolio:~$</span>
+        <input id="console-input" type="text" placeholder="type a command..." autocomplete="off" spellcheck="false" />
+        <button class="console-send" id="console-btn">Enter ↵</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="section-inner">
+    <div class="section-label">04 &nbsp;—&nbsp; Contact</div>
+    <h2 class="section-title">Let's build<br>something great.</h2>
+    <div class="gold-rule"></div>
+    <div class="contact-grid">
+      <a href="mailto:adarshsunil017@gmail.com" class="contact-card">
+        <i class="ti ti-mail" aria-hidden="true"></i>
+        <div class="cc-label">Email</div>
+        <div class="cc-val">adarshsunil017@gmail.com</div>
+      </a>
+      <a href="https://github.com/Adarsh-Sunil-05" target="_blank" class="contact-card">
+        <i class="ti ti-brand-github" aria-hidden="true"></i>
+        <div class="cc-label">GitHub</div>
+        <div class="cc-val">Adarsh-Sunil-05</div>
+      </a>
+      <a href="http://linkedin.com/in/adarsh-sunil-b8b58136a" target="_blank" class="contact-card">
+        <i class="ti ti-brand-linkedin" aria-hidden="true"></i>
+        <div class="cc-label">LinkedIn</div>
+        <div class="cc-val">adarsh-sunil-b8b58136a</div>
+      </a>
+    </div>
+    <p style="font-size:13px;color:rgba(138,138,138,0.5);font-weight:300;">Based in Bangalore, India &nbsp;·&nbsp; Available for internship opportunities</p>
+  </div>
+</section>
+
+<footer>
+  <span>© 2025 Adarsh K.S.B &nbsp;·&nbsp; Crafted with precision</span>
+</footer>
+
+<script>
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = (mx-5)+'px'; cursor.style.top = (my-5)+'px'; });
+function animateRing() { rx += (mx - rx - 18) * 0.12; ry += (my - ry - 18) * 0.12; ring.style.left = rx+'px'; ring.style.top = ry+'px'; requestAnimationFrame(animateRing); }
+animateRing();
+document.querySelectorAll('a, button, .skill-item, .contact-card, #console-input').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+});
+
+const out = document.getElementById('console-out');
+const input = document.getElementById('console-input');
+const btn = document.getElementById('console-btn');
+
+function printLine(text, cls='line-out', delay=0) {
+  setTimeout(() => {
+    const div = document.createElement('div');
+    div.className = cls;
+    div.innerHTML = text;
+    out.appendChild(div);
+    out.scrollTop = out.scrollHeight;
+  }, delay);
+}
+
+function printLines(lines) {
+  lines.forEach((l, i) => printLine(l[0], l[1] || 'line-out', i * 55));
+}
+
+const boot = [
+  ['<span class="line-dim">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>', 'line-dim'],
+  ['  Adarsh K.S.B — Portfolio Terminal v1.0', 'line-prompt'],
+  ['  Bangalore, India · Software Engineering Student', 'line-info'],
+  ['<span class="line-dim">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>', 'line-dim'],
+  ['  Type <span style="color:var(--gold-light)">help</span> to see available commands.', 'line-out'],
+  ['', 'line-out'],
+];
+printLines(boot);
+
+const cmds = {
+  help: () => [
+    ['Available commands:', 'line-prompt'],
+    ['  about        — Who am I', 'line-out'],
+    ['  skills       — Technical skills', 'line-out'],
+    ['  experience   — Internship history', 'line-out'],
+    ['  projects     — Things I\'ve built', 'line-out'],
+    ['  contact      — Get in touch', 'line-out'],
+    ['  links        — GitHub & LinkedIn', 'line-out'],
+    ['  ask [query]  — Ask me anything via AI', 'line-out'],
+    ['  clear        — Clear the terminal', 'line-out'],
+  ],
+  about: () => [
+    ['Adarsh K.S.B', 'line-prompt'],
+    ['  Role   : Software Engineering Student', 'line-out'],
+    ['  Loc    : Bangalore, India', 'line-out'],
+    ['  Lang   : Java (primary), C++ (basics)', 'line-out'],
+    ['  Spoken : English, Tamil, Malayalam, Hindi', 'line-out'],
+    ['  Goal   : Seeking software engineering internship', 'line-out'],
+  ],
+  skills: () => [
+    ['Technical Skills', 'line-prompt'],
+    ['  Languages    : Java, C++ (Basics)', 'line-out'],
+    ['  IDEs         : Eclipse, IntelliJ IDEA', 'line-out'],
+    ['  VCS          : Git (basic)', 'line-out'],
+    ['  Concepts     : Object-Oriented Programming', 'line-out'],
+    ['  Focus        : Problem Solving & Clean Code', 'line-out'],
+  ],
+  experience: () => [
+    ['Internship Experience', 'line-prompt'],
+    ['  [1] MotionCut — Jan 2025 to Mar 2025 (Remote)', 'line-info'],
+    ['      Link Shortener · Expense Tracker · Typing Speed Test', 'line-out'],
+    ['  [2] Internzvalley — Jun 2025 to Jul 2025 (Remote)', 'line-info'],
+    ['      Hospital Management System (patient records, scheduling)', 'line-out'],
+  ],
+  projects: () => [
+    ['Projects Built', 'line-prompt'],
+    ['  Link Shortener      — Java URL shortening utility', 'line-out'],
+    ['  Expense Tracker     — Daily finance tracker with user input', 'line-out'],
+    ['  Typing Speed Test   — Real-time WPM benchmark app', 'line-out'],
+    ['  Hospital Mgmt Sys   — Full patient & doctor management system', 'line-out'],
+  ],
+  contact: () => [
+    ['Contact Information', 'line-prompt'],
+    ['  Email    : adarshsunil017@gmail.com', 'line-link'],
+    ['  GitHub   : github.com/Adarsh-Sunil-05', 'line-link'],
+    ['  LinkedIn : linkedin.com/in/adarsh-sunil-b8b58136a', 'line-link'],
+    ['  Location : Bangalore, India', 'line-out'],
+  ],
+  links: () => [
+    ['External Links', 'line-prompt'],
+    ['  → <a href="https://github.com/Adarsh-Sunil-05" target="_blank" style="color:var(--gold-light)">github.com/Adarsh-Sunil-05</a>', 'line-link'],
+    ['  → <a href="http://linkedin.com/in/adarsh-sunil-b8b58136a" target="_blank" style="color:var(--gold-light)">linkedin.com/in/adarsh-sunil-b8b58136a</a>', 'line-link'],
+    ['  → <a href="mailto:adarshsunil017@gmail.com" style="color:var(--gold-light)">adarshsunil017@gmail.com</a>', 'line-link'],
+  ],
+};
+
+async function handleAsk(query) {
+  printLine('<span style="color:var(--gold)">AI ›</span> Thinking...', 'line-dim');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are the terminal assistant for Adarsh K.S.B's portfolio. Answer questions about him concisely. Facts: Software Engineering student in Bangalore. Java programmer. Interned at MotionCut (Jan-Mar 2025) building Link Shortener, Expense Tracker, Typing Speed Test. Interned at Internzvalley (Jun-Jul 2025) building Hospital Management System. Skills: Java, C++ basics, Eclipse, IntelliJ, Git, OOP. Languages: English (fluent), Tamil/Malayalam (native), Hindi (basic). GitHub: github.com/Adarsh-Sunil-05. LinkedIn: linkedin.com/in/adarsh-sunil-b8b58136a. Email: adarshsunil017@gmail.com. Keep answers under 3 sentences. Terminal style, no markdown.`,
+        messages: [{ role: 'user', content: query }]
+      })
+    });
+    const data = await res.json();
+    const lastThinking = out.lastChild;
+    if (lastThinking && lastThinking.innerHTML.includes('Thinking')) out.removeChild(lastThinking);
+    const answer = data.content?.[0]?.text || 'No response received.';
+    const lines = answer.split('\n').filter(l => l.trim());
+    lines.forEach((l, i) => printLine('<span style="color:var(--gold)">AI ›</span> ' + l, 'line-out', i * 40));
+  } catch(e) {
+    const lastThinking = out.lastChild;
+    if (lastThinking && lastThinking.innerHTML.includes('Thinking')) out.removeChild(lastThinking);
+    printLine('Error: Could not reach AI. Try a local command instead.', 'line-err');
+  }
+}
+
+function runCmd(raw) {
+  const trimmed = raw.trim();
+  if (!trimmed) return;
+  printLine('<span style="color:var(--gold)">adarsh@portfolio:~$</span> ' + trimmed, 'line-prompt');
+  const lower = trimmed.toLowerCase();
+  if (lower === 'clear') { out.innerHTML = ''; return; }
+  if (lower.startsWith('ask ')) { handleAsk(trimmed.slice(4)); return; }
+  if (cmds[lower]) { printLines(cmds[lower]()); return; }
+  printLine(`Command not found: ${trimmed}. Type <span style="color:var(--gold-light)">help</span> for commands.`, 'line-err');
+}
+
+btn.addEventListener('click', () => { const v = input.value; input.value = ''; runCmd(v); });
+input.addEventListener('keydown', e => { if (e.key === 'Enter') { const v = input.value; input.value = ''; runCmd(v); } });
+</script>
